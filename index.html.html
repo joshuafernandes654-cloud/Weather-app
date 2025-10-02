@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-image: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .search {
+            display: flex;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        .search input {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .search input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .search input:focus {
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.5);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .search button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .search button:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(78, 205, 196, 0.4);
+        }
+
+        .loading {
+            display: none;
+            margin: 20px 0;
+            font-size: 18px;
+            color: #4ecdc4;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .current-weather {
+            display: none;
+            animation: fadeIn 0.6s ease-in;
+            margin-top: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .weather-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+        }
+
+        .city {
+            font-size: 2em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #4ecdc4;
+        }
+
+        .temp {
+            font-size: 4em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .condition {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: #fff;
+            opacity: 0.9;
+        }
+
+        .forecast {
+            display: none;
+            margin-top: 30px;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        .forecast h2 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #4ecdc4;
+        }
+
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+        }
+
+        .forecast-day {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 10px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .forecast-day:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        .forecast-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 10px;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+        }
+
+        .forecast-date {
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+
+        .forecast-temps {
+            font-size: 1.1em;
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+
+        .forecast-condition {
+            font-size: 0.8em;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 5px;
+        }
+
+        .error {
+            display: none;
+            color: #ff6b6b;
+            font-size: 18px;
+            margin-top: 20px;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .temp {
+                font-size: 3em;
+            }
+
+            .search {
+                flex-direction: column;
+            }
+
+            .forecast-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌤️ Weather App</h1>
+        
+        <div class="search">
+            <input type="text" id="locationInput" placeholder="Enter location (e.g., London)" />
+            <button onclick="getWeather()">Get Weather</button>
+        </div>
+
+        <div class="loading" id="loading">Fetching weather...</div>
+
+        <div class="current-weather" id="currentWeather">
+            <img id="weatherIcon" class="weather-icon" src="" alt="Weather Icon" />
+            <div id="city" class="city"></div>
+            <div id="temperature" class="temp"></div>
+            <div id="condition" class="condition"></div>
+        </div>
+
+        <div class="forecast" id="forecast">
+            <h2>8-Day Forecast</h2>
+            <div class="forecast-grid" id="forecastGrid"></div>
+        </div>
+
+        <div class="error" id="error">Location not found! Please try again.</div>
+    </div>
+
+    <script>
+        const apiKey = '3f3118ee6a714c86952194533250210';
+        const apiBase = 'http://api.weatherapi.com/v1/forecast.json';
+
+        async function getWeather() {
+            const location = document.getElementById('locationInput').value.trim();
+            if (!location) {
+                alert('Please enter a location!');
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const currentWeather = document.getElementById('currentWeather');
+            const forecast = document.getElementById('forecast');
+            const error = document.getElementById('error');
+
+            loading.style.display = 'block';
+            currentWeather.style.display = 'none';
+            forecast.style.display = 'none';
+            error.style.display = 'none';
+
+            try {
+                const response = await fetch(`${apiBase}?key=${apiKey}&q=${encodeURIComponent(location)}&days=8&aqi=no&alerts=no`);
+                
+                if (!response.ok) {
+                    throw new Error('Location not found');
+                }
+
+                const data = await response.json();
+
+                // Current weather
+                document.getElementById('city').textContent = data.location.name;
+                document.getElementById('temperature').textContent = `${Math.round(data.current.temp_c)}°C`;
+                document.getElementById('condition').textContent = data.current.condition.text;
+                document.getElementById('weatherIcon').src = data.current.condition.icon;
+
+                currentWeather.style.display = 'block';
+
+                // 8-Day Forecast
+                const forecastGrid = document.getElementById('forecastGrid');
+                forecastGrid.innerHTML = '';
+                data.forecast.forecastday.forEach(day => {
+                    const date = new Date(day.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                    const card = `
+                        <div class="forecast-day">
+                            <img class="forecast-icon" src="${day.day.condition.icon}" alt="${day.day.condition.text}" />
+                            <div class="forecast-date">${date}</div>
+                            <div class="forecast-temps">${Math.round(day.day.maxtemp_c)}° / ${Math.round(day.day.mintemp_c)}°</div>
+                            <div class="forecast-condition">${day.day.condition.text}</div>
+                        </div>
+                    `;
+                    forecastGrid.innerHTML += card;
+                });
+
+                forecast.style.display = 'block';
+            } catch (err) {
+                error.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // Allow Enter key to search
+        document.getElementById('locationInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                getWeather();
+            }
+        });
+    </script>
+</body>
+</html>
